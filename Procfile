@@ -1,4 +1,2 @@
-from flask import Flask
-app = Flask(__name__)
-
+web: gunicorn app:app
 
