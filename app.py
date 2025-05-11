@@ -3,9 +3,11 @@ import yfinance as yf
 from datetime import datetime, timedelta
 import pandas as pd
 import numpy as np
+import os  # Importando o módulo 'os' para acessar a variável de ambiente
 
 app = Flask(__name__)
 
+# Dados da carteira em DataFrame
 carteira_df = pd.DataFrame(columns=["Ação", "Tipo", "Data", "Quantidade", "Preço"])
 
 empresas = {
@@ -74,19 +76,12 @@ HTML_TEMPLATE = """
         </form>
     </div>
 
-    <div class="form-container">
-        <form method="POST" action="/reiniciar">
-            <button type="submit">Reiniciar Histórico</button>
-        </form>
-    </div>
-
     {% if resultados %}
     <div class="resultado">
         {% for r in resultados %}
             <div class="res-block">
                 <h3>{{ r['Empresa'] }} ({{ r['Ação'] }})</h3>
                 <p><strong>Ações:</strong> {{ r['Ações'] }}</p>
-                <p><strong>Preço Inicial:</strong> R$ {{ r['Preço Inicial'] }}</p>
                 <p><strong>Preço Final:</strong> R$ {{ r['Preço Final'] }}</p>
                 <p><strong>Mercado:</strong> R$ {{ r['Mercado (R$)'] }}</p>
                 <p><strong>Dividendos:</strong> R$ {{ r['Dividendos (R$)'] }}</p>
@@ -95,8 +90,7 @@ HTML_TEMPLATE = """
                 <p><strong>Lucro:</strong> R$ {{ r['Lucro (R$)'] }}</p>
                 <p><strong>Rentabilidade:</strong> {{ r['Rentab. (%)'] }}%</p>
                 <p><strong>Poupança (100% CDI):</strong> R$ {{ r['Renda Fixa (R$)'] }}</p>
-                <p><strong>Diferença Rentabilidade (R$):</strong> R$ {{ r['Diferença (R$)'] }}</p>
-                <p><strong>Diferença Rentabilidade (%):</strong> {{ r['Diferença (%)'] }}%</p>
+                <p><strong>Diferença:</strong> {{ r['Diferença (%)'] }}%</p>
             </div>
         {% endfor %}
     </div>
@@ -169,7 +163,6 @@ def resultado():
         acoes = 0
         investido = 0.0
         data_inicio = df_acao["Data"].iloc[0]
-        preco_inicial = df_acao["Preço"].iloc[0]  # Preço na data de compra
 
         for _, row in df_acao.iterrows():
             valor = row["Quantidade"] * row["Preço"]
@@ -192,14 +185,12 @@ def resultado():
         rf = investido * np.power(1.00026, dias)
         rentab = round((total / investido - 1) * 100, 2) if investido else 0
         dif = round(((total / rf) - 1) * 100, 2) if rf else 0
-        dif_valor = total - rf
 
         resultados.append({
             "Empresa": empresas[acao],
             "Ação": acao,
-            "Preço Inicial": preco_inicial,
-            "Preço Final": preco_final,
             "Ações": acoes,
+            "Preço Final": preco_final,
             "Mercado (R$)": round(mercado, 2),
             "Dividendos (R$)": round(dividendos, 2),
             "Total (R$)": round(total, 2),
@@ -207,18 +198,12 @@ def resultado():
             "Lucro (R$)": round(lucro, 2),
             "Rentab. (%)": rentab,
             "Renda Fixa (R$)": round(rf, 2),
-            "Diferença (R$)": round(dif_valor, 2),
             "Diferença (%)": dif
         })
 
     hoje = datetime.today().strftime("%d/%m/%Y")
     return render_template_string(HTML_TEMPLATE, empresas=empresas, resultados=resultados, hoje=hoje)
 
-@app.route("/reiniciar", methods=["POST"])
-def reiniciar():
-    global carteira_df
-    carteira_df = pd.DataFrame(columns=["Ação", "Tipo", "Data", "Quantidade", "Preço"])
-    return redirect("/")
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 8080))  # Porta dinâmica fornecida pelo Railway
+    app.run(host="0.0.0.0", port=port, debug=True)  # 0.0.0.0 para permitir conexões externas
