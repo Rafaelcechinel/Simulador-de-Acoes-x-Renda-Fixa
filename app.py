@@ -6,7 +6,6 @@ import numpy as np
 
 app = Flask(__name__)
 
-# Dados da carteira em DataFrame
 carteira_df = pd.DataFrame(columns=["Ação", "Tipo", "Data", "Quantidade", "Preço"])
 
 empresas = {
