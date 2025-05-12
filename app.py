@@ -3,7 +3,7 @@ import yfinance as yf
 from datetime import datetime, timedelta
 import pandas as pd
 import numpy as np
-import os 
+import os  
 
 app = Flask(__name__)
 
@@ -24,6 +24,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <title>Simulador de Ações</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
     <style>
         body { font-family: Arial, sans-serif; background-color: #f0f7ff; padding: 20px; }
         h1 { color: #004080; }
@@ -171,7 +172,8 @@ def resultado():
         acoes = 0
         investido = 0.0
         data_inicio = df_acao["Data"].iloc[0]
-        preco_inicial = df_acao["Preço"].iloc[0]  
+        preco_inicial = df_acao["Preço"].iloc[0]  # Preço na data de compra
+
         for _, row in df_acao.iterrows():
             valor = row["Quantidade"] * row["Preço"]
             if row["Tipo"] == "compra":
