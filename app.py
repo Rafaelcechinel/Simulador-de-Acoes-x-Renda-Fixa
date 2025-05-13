@@ -7,7 +7,6 @@ import os
 
 app = Flask(__name__)
 
-
 carteira_df = pd.DataFrame(columns=["Ação", "Tipo", "Data", "Quantidade", "Preço"])
 
 empresas = {
@@ -254,7 +253,6 @@ HTML_TEMPLATE = """
 </html>
 """
 
-
 def buscar_preco(ticker, data):
     try:
         data_base = datetime.strptime(data, "%Y-%m-%d")
@@ -319,7 +317,7 @@ def resultado():
         acoes = 0
         investido = 0.0
         data_inicio = df_acao["Data"].iloc[0]
-        preco_inicial = df_acao["Preço"].iloc[0]  # Preço na data de compra
+        preco_inicial = df_acao["Preço"].iloc[0]
 
         for _, row in df_acao.iterrows():
             valor = row["Quantidade"] * row["Preço"]
@@ -339,28 +337,29 @@ def resultado():
         total = mercado + dividendos
         lucro = total - investido
         dias = (datetime.strptime(data_final, "%Y-%m-%d") - datetime.strptime(data_inicio, "%Y-%m-%d")).days
-        rf = investido * np.power(1.00026, dias)
-        rentab = round((total / investido - 1) * 100, 2) if investido else 0
-        dif = round(((total / rf) - 1) * 100, 2) if rf else 0
-        dif_valor = total - rf
+        rentabilidade = (lucro / investido) * 100 if investido else 0
+
+        cdi_investido = investido * (1 + 0.13 / 100) ** (dias / 365) if investido else 0
+        cdi_diff = total - cdi_investido
+        cdi_rentabilidade = (cdi_diff / cdi_investido) * 100 if cdi_investido else 0
 
         resultados.append({
             "Empresa": empresas[acao],
             "Ação": acao,
-            "Preço Inicial": preco_inicial,
-            "Preço Final": preco_final,
-            "Data Inicial": datetime.strptime(data_inicio, "%Y-%m-%d").strftime("%d/%m/%Y"),
-            "Data Final": datetime.strptime(data_final, "%Y-%m-%d").strftime("%d/%m/%Y"),
             "Ações": acoes,
+            "Data Inicial": data_inicio,
+            "Preço Inicial": preco_inicial,
+            "Data Final": data_final,
+            "Preço Final": preco_final,
             "Mercado (R$)": round(mercado, 2),
             "Dividendos (R$)": round(dividendos, 2),
             "Total (R$)": round(total, 2),
             "Investido (R$)": round(investido, 2),
             "Lucro (R$)": round(lucro, 2),
-            "Rentab. (%)": rentab,
-            "Renda Fixa (R$)": round(rf, 2),
-            "Diferença (R$)": round(dif_valor, 2),
-            "Diferença (%)": dif
+            "Rentab. (%)": round(rentabilidade, 2),
+            "Renda Fixa (R$)": round(cdi_investido, 2),
+            "Diferença (R$)": round(cdi_diff, 2),
+            "Diferença (%)": round(cdi_rentabilidade, 2)
         })
 
     hoje = datetime.today().strftime("%d/%m/%Y")
@@ -371,7 +370,3 @@ def reiniciar():
     global carteira_df
     carteira_df = pd.DataFrame(columns=["Ação", "Tipo", "Data", "Quantidade", "Preço"])
     return redirect("/")
-
-if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 8080))  
-    app.run(host="0.0.0.0", port=port, debug=True)  
