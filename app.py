@@ -234,7 +234,7 @@ HTML_TEMPLATE = """
 {% endif %}
 
 <footer>
-    © Rafael Cechinel Pacheco  | {{ ano }}
+    © Rafael Cechinel Pacheco  | 2025
 </footer>
 
 <script>
