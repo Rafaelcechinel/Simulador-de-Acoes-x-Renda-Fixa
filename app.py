@@ -90,14 +90,16 @@ HTML_TEMPLATE = """
                 <h3>{{ r['Empresa'] }} ({{ r['Ação'] }})</h3>
                 <p><strong>Ações:</strong> {{ r['Ações'] }}</p>
                 <p><strong>Preço Inicial:</strong> R$ {{ r['Preço Inicial'] }}</p>
+                <p><strong>Data Inicial:</strong> {{ r['Data Inicial'] }}</p>
                 <p><strong>Preço Final:</strong> R$ {{ r['Preço Final'] }}</p>
+                <p><strong>Data Final:</strong> {{ r['Data Final'] }}</p>
                 <p><strong>Mercado:</strong> R$ {{ r['Mercado (R$)'] }}</p>
                 <p><strong>Dividendos:</strong> R$ {{ r['Dividendos (R$)'] }}</p>
                 <p><strong>Total:</strong> R$ {{ r['Total (R$)'] }}</p>
                 <p><strong>Investido:</strong> R$ {{ r['Investido (R$)'] }}</p>
                 <p><strong>Lucro:</strong> R$ {{ r['Lucro (R$)'] }}</p>
                 <p><strong>Rentabilidade:</strong> {{ r['Rentab. (%)'] }}%</p>
-                <p><strong>Poupança (100% CDI):</strong> R$ {{ r['Renda Fixa (R$)'] }}</p>
+                <p><strong>Renda Fixa (100% CDI):</strong> R$ {{ r['Renda Fixa (R$)'] }}</p>
                 <p><strong>Diferença Rentabilidade (R$):</strong> R$ {{ r['Diferença (R$)'] }}</p>
                 <p><strong>Diferença Rentabilidade (%):</strong> R$ {{ r['Diferença (%)'] }}%</p>
             </div>
@@ -202,6 +204,8 @@ def resultado():
             "Ação": acao,
             "Preço Inicial": preco_inicial,
             "Preço Final": preco_final,
+            "Data Inicial": datetime.strptime(data_inicio, "%Y-%m-%d").strftime("%d/%m/%Y"),
+            "Data Final": datetime.strptime(data_final, "%Y-%m-%d").strftime("%d/%m/%Y"),
             "Ações": acoes,
             "Mercado (R$)": round(mercado, 2),
             "Dividendos (R$)": round(dividendos, 2),
