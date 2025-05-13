@@ -23,33 +23,65 @@ HTML_TEMPLATE = """
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Simulador de Ações 💹</title>
+    <title>Simulador de Ações</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-color: #f0f7ff;
+            --text-color: #000;
+            --box-bg: #fff;
+            --button-bg: #007bff;
+            --button-hover: #0056b3;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --box-bg: #1e1e1e;
+            --button-bg: #333;
+            --button-hover: #555;
+        }
+
         body {
-            font-family: 'Roboto', sans-serif;
-            background: linear-gradient(135deg, #4e73df, #1d63a6);
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             padding: 20px;
-            color: white;
             margin: 0;
-            box-sizing: border-box;
         }
 
-        h1 {
-            font-size: 2rem;
-            font-weight: bold;
-            color: white;
-            text-align: center;
-            margin-bottom: 20px;
+        .navbar {
+            background: var(--box-bg);
+            padding: 10px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ccc;
         }
 
-        .form-container {
-            background: rgba(255, 255, 255, 0.9);
+        .navbar h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .toggle-dark {
+            background: none;
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .form-container, .resultado {
+            background: var(--box-bg);
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 0 10px #ccc;
         }
 
         label {
@@ -60,218 +92,167 @@ HTML_TEMPLATE = """
 
         input, select, button {
             width: 100%;
-            padding: 12px;
+            padding: 8px;
             margin: 8px 0 12px;
             border-radius: 5px;
             border: 1px solid #ccc;
         }
 
         button {
-            background-color: #007bff;
+            background-color: var(--button-bg);
             color: white;
             border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.3s;
+            width: auto;
+            padding: 8px 16px;
         }
 
         button:hover {
-            background-color: #0056b3;
-            transform: scale(1.05);
+            background-color: var(--button-hover);
         }
 
-        button:active {
-            transform: scale(1);
+        .lucro {
+            color: green;
         }
 
-        .resultado {
-            margin-top: 20px;
+        .prejuizo {
+            color: red;
         }
 
         .res-block {
-            background: white;
-            padding: 20px;
+            background: var(--box-bg);
+            border: 1px solid #ccc;
             border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s, box-shadow 0.3s;
+            padding: 15px;
+            margin: 10px;
+            flex: 1 1 300px;
         }
 
-        .res-block:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        .resultado-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
         }
 
-        .res-block h3 {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .res-block p {
-            margin: 5px 0;
-            font-size: 1rem;
-            color: #555;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-
-            h1 {
-                font-size: 1.5rem;
-                margin-bottom: 15px;
-            }
-
-            .form-container, .resultado {
-                margin-bottom: 15px;
-            }
-
-            .form-container input, .form-container select, .form-container button {
-                padding: 10px;
-            }
-
-            .res-block {
-                padding: 15px;
-            }
-
-            .res-block h3 {
-                font-size: 1.1rem;
-            }
-
-            .res-block p {
-                font-size: 0.9rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 1.3rem;
-                margin-bottom: 10px;
-            }
-
-            .form-container, .resultado {
-                padding: 15px;
-            }
-
-            .form-container input, .form-container select, .form-container button {
-                padding: 10px;
-                font-size: 0.9rem;
-            }
-
-            .res-block {
-                padding: 12px;
-            }
-
-            .res-block h3 {
-                font-size: 1rem;
-            }
-
-            .res-block p {
-                font-size: 0.85rem;
-            }
-        }
-
-        .loader {
-            border: 8px solid #f3f3f3;
-            border-top: 8px solid #3498db;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 2s linear infinite;
-            margin: 0 auto;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #3498db;
-            border-radius: 10px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #2980b9;
+        footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 40px;
+            color: var(--text-color);
         }
     </style>
 </head>
 <body>
-    <h1>Simulador de Ações x Renda Fixa 📈</h1>
 
-    <div class="form-container">
-        <form method="POST" action="/registrar">
-            <label>Ação :</label>
-            <select name="acao">
-                {% for k,v in empresas.items() %}
-                <option value="{{k}}">{{v}} ({{k}})</option>
-                {% endfor %}
-            </select>
+<div class="navbar">
+    <h1>Simulador de Ações x Renda Fixa</h1>
+    <button class="toggle-dark" onclick="toggleDarkMode()">🌙 Alternar Tema</button>
+</div>
 
-            <label>Tipo :</label>
-            <select name="tipo">
-                <option value="compra">Compra </option>
-                <option value="venda">Venda </option>
-            </select>
+<div class="form-container">
+    <form method="POST" action="/registrar">
+        <label>Ação:</label>
+        <select name="acao">
+            {% for k,v in empresas.items() %}
+            <option value="{{k}}">{{v}} ({{k}})</option>
+            {% endfor %}
+        </select>
 
-            <label>Data  (dd/mm/aaaa):</label>
-            <input type="text" name="data" required placeholder="dd/mm/aaaa">
+        <label>Tipo:</label>
+        <select name="tipo">
+            <option value="compra">Compra</option>
+            <option value="venda">Venda</option>
+        </select>
 
-            <label>Quantidade :</label>
-            <input type="number" name="qtd" required value="10">
+        <label>Data (dd/mm/aaaa):</label>
+        <input type="text" name="data" required placeholder="dd/mm/aaaa">
 
-            <button type="submit">Registrar </button>
-        </form>
+        <label>Quantidade:</label>
+        <input type="number" name="qtd" required value="10">
+
+        <button type="submit">Registrar</button>
+    </form>
+</div>
+
+<div class="form-container">
+    <form method="GET" action="/resultado">
+        <label>Data final (dd/mm/aaaa):</label>
+        <input type="text" name="data_final" required placeholder="dd/mm/aaaa" value="{{hoje}}">
+        <button type="submit">Mostrar Resultado</button>
+    </form>
+</div>
+
+<div class="form-container">
+    <form method="POST" action="/reiniciar">
+        <button type="submit">Reiniciar Histórico</button>
+    </form>
+</div>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul style="color: red;">
+    {% for message in messages %}
+      <li>{{ message }}</li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+{% if resultados %}
+<div class="resultado-flex">
+    {% for r in resultados %}
+    <div class="res-block">
+        <h3>{{ r['Empresa'] }} ({{ r['Ação'] }})</h3>
+        <p><strong>Ações:</strong> {{ r['Ações'] }}</p>
+        <p><strong>Data Inicial:</strong> {{ r['Data Inicial'] }}</p>
+        <p><strong>Preço Inicial:</strong> R$ {{ r['Preço Inicial'] }}</p>
+        <p><strong>Data Final:</strong> {{ r['Data Final'] }}</p>
+        <p><strong>Preço Final:</strong> R$ {{ r['Preço Final'] }}</p>
+        <p><strong>Mercado:</strong> R$ {{ r['Mercado (R$)'] }}</p>
+        <p><strong>Dividendos:</strong> R$ {{ r['Dividendos (R$)'] }}</p>
+        <p><strong>Total:</strong> R$ {{ r['Total (R$)'] }}</p>
+        <p><strong>Investido:</strong> R$ {{ r['Investido (R$)'] }}</p>
+        <p><strong>Lucro:</strong>
+            <span class="{{ 'lucro' if r['Lucro (R$)'] >= 0 else 'prejuizo' }}">
+                {{ '⬆️' if r['Lucro (R$)'] >= 0 else '⬇️' }} R$ {{ r['Lucro (R$)'] }}
+            </span>
+        </p>
+        <p><strong>Rentabilidade:</strong>
+            <span class="{{ 'lucro' if r['Rentab. (%)'] >= 0 else 'prejuizo' }}">
+                {{ '⬆️' if r['Rentab. (%)'] >= 0 else '⬇️' }} {{ r['Rentab. (%)'] }}%
+            </span>
+        </p>
+        <p><strong>Renda Fixa (100% CDI):</strong> R$ {{ r['Renda Fixa (R$)'] }}</p>
+        <p><strong>Diferença Rentabilidade (R$):</strong> R$ {{ r['Diferença (R$)'] }}</p>
+        <p><strong>Diferença Rentabilidade (%):</strong>
+            <span class="{{ 'lucro' if r['Diferença (%)'] >= 0 else 'prejuizo' }}">
+                {{ '⬆️' if r['Diferença (%)'] >= 0 else '⬇️' }} {{ r['Diferença (%)'] }}%
+            </span>
+        </p>
     </div>
+    {% endfor %}
+</div>
+{% endif %}
 
-    <div class="form-container">
-        <form method="GET" action="/resultado">
-            <label>Data final  (dd/mm/aaaa):</label>
-            <input type="text" name="data_final" required placeholder="dd/mm/aaaa" value="{{hoje}}">
-            <button type="submit">Mostrar Resultado </button>
-        </form>
-    </div>
+<footer>
+    © Rafael Cechinel Pacheco  | {{ ano }}
+</footer>
 
-    <div class="form-container">
-        <form method="POST" action="/reiniciar">
-            <button type="submit">Reiniciar Histórico </button>
-        </form>
-    </div>
+<script>
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+    }
 
-    {% if resultados %}
-    <div class="resultado">
-        {% for r in resultados %}
-            <div class="res-block">
-                <h3>{{ r['Empresa'] }} ({{ r['Ação'] }})</h3>
-                <p><strong>Ações:</strong> {{ r['Ações'] }}</p>
-                <p><strong>Preço Inicial:</strong> R$ {{ r['Preço Inicial'] }}</p>
-                <p><strong>Data Inicial:</strong> {{ r['Data Inicial'] }}</p>
-                <p><strong>Preço Final:</strong> R$ {{ r['Preço Final'] }}</p>
-                <p><strong>Data Final:</strong> {{ r['Data Final'] }}</p>
-                <p><strong>Mercado:</strong> R$ {{ r['Mercado (R$)'] }}</p>
-                <p><strong>Dividendos:</strong> R$ {{ r['Dividendos (R$)'] }}</p>
-                <p><strong>Total:</strong> R$ {{ r['Total (R$)'] }}</p>
-                <p><strong>Investido:</strong> R$ {{ r['Investido (R$)'] }}</p>
-                <p><strong>Lucro:</strong> R$ {{ r['Lucro (R$)'] }}</p>
-                <p><strong>Rentabilidade:</strong> {{ r['Rentab. (%)'] }}%</p>
-                <p><strong>Renda Fixa (100% CDI):</strong> R$ {{ r['Renda Fixa (R$)'] }}</p>
-                <p><strong>Diferença Rentabilidade (R$):</strong> R$ {{ r['Diferença (R$)'] }}</p>
-                <p><strong>Diferença Rentabilidade (%):</strong> R$ {{ r['Diferença (%)'] }}%</p>
-            </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+    window.onload = () => {
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+        }
+    };
+</script>
+
 </body>
 </html>
-
+"""
 
 
 def buscar_preco(ticker, data):
