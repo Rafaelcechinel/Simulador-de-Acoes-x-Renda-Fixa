@@ -234,7 +234,7 @@ HTML_TEMPLATE = """
 {% endif %}
 
 <footer>
-    Feito com 💙 por Você | {{ hoje }}
+    © Rafael Cechinel Pacheco  | {{ ano }}
 </footer>
 
 <script>
