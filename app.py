@@ -339,9 +339,11 @@ def resultado():
         dias = (datetime.strptime(data_final, "%Y-%m-%d") - datetime.strptime(data_inicio, "%Y-%m-%d")).days
         rentabilidade = (lucro / investido) * 100 if investido else 0
 
-        cdi_investido = investido * (1 + 0.13 / 100) ** (dias / 365) if investido else 0
-        cdi_diff = total - cdi_investido
-        cdi_rentabilidade = (cdi_diff / cdi_investido) * 100 if cdi_investido else 0
+      
+        cdi_rendimento_total = investido * ((1 + 0.13) ** (dias / 365)) if investido else 0
+        cdi_rentabilidade = ((cdi_rendimento_total - investido) / investido) * 100 if investido else 0
+        cdi_diff_valor = total - cdi_rendimento_total
+        diff_percentual = rentabilidade - cdi_rentabilidade
 
         resultados.append({
             "Empresa": empresas[acao],
@@ -357,9 +359,10 @@ def resultado():
             "Investido (R$)": round(investido, 2),
             "Lucro (R$)": round(lucro, 2),
             "Rentab. (%)": round(rentabilidade, 2),
-            "Renda Fixa (R$)": round(cdi_investido, 2),
-            "Diferença (R$)": round(cdi_diff, 2),
-            "Diferença (%)": round(cdi_rentabilidade, 2)
+           "Renda Fixa (R$)": round(cdi_rendimento_total, 2),
+            "Diferença (R$)": round(cdi_diff_valor, 2),
+            "Diferença (%)": round(diff_percentual, 2)
+
         })
 
     hoje = datetime.today().strftime("%d/%m/%Y")
